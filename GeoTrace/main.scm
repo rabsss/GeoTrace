@@ -79,7 +79,8 @@
 
     ;; Title
     (glgui-label gui 120 (- (glgui-height-get) 30) 200 30 "GEO Trace" ascii_18.fnt White)
-
+    ;; App logo
+    (glgui-image gui 145 (- (glgui-height-get) 70) 30 30 artwork.img White)
     ;; Start/Stop buttons
     (glgui-button-string gui 60 220 100 36 "Start" ascii_18.fnt start-action)
     (glgui-button-string gui 180 220 100 36 "Stop" ascii_18.fnt stop-action)
