@@ -11,19 +11,20 @@ jobs:
     name: fedora
     runs-on: ubuntu-latest
     container:
-      image: fedora:43
+      image: fedora:44
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - run: cat /etc/os-release
     - name: install dependencies
       run: |
-       dnf -y install alsa-lib-devel ant autoconf automake bc curl gambit-c
-       dnf -y install gcc-14 git grep ImageMagick-devel java-25-openjdk-devel
-       dnf -y install libtool libXext-devel make mesa-libGL-devel
-       dnf -y install mesa-libGLU-devel netpbm-devel patch perl-FindBin
-       dnf -y install portaudio python3-sdkmanager sed tar tcl-devel texlive
-       dnf -y install which wget zip
+       dnf -y install alsa-lib-devel ant autoconf automake bc bison cmake \
+                      curl flex gambit-c gcc15 gcc15-c++ git grep \
+                      ImageMagick-devel java-25-openjdk-devel libtool \
+                      libXext-devel make mesa-libGL-devel mesa-libGLU-devel \
+                      netpbm-devel patch perl-FindBin perl-IPC-Cmd \
+                      perl-Time-Piece portaudio python3-sdkmanager sed tar \
+                      tcl-devel texlive which wget zip
     - name: Get LambdaNative
       run: |
        git clone https://github.com/part-cw/lambdanative
@@ -54,9 +55,9 @@ jobs:
        sed -i 's|/usr/local/android-ndk-*|/home/build/android-sdk/ndk-bundle|g' SETUP
        cp PROFILE.template PROFILE
        sed -i 's|SYS_ANDROIDPW="yoursecrethere"|SYS_ANDROIDPW="android"|g' PROFILE
-       sed -i 's|SYS_CC="gcc $SYS|SYS_CC="gcc-14 $SYS|g' targets/linux/host_linux
-       sed -i 's|SYS_CXX="g++ $SYS|SYS_CXX="g++-13 $SYS|g' targets/linux/host_linux
-       sed -i 's|gcc -Werror|gcc-14 -Werror|g' targets/linux/check-libraries
+       sed -i 's|SYS_CC="gcc $SYS|SYS_CC="gcc-15 $SYS|g' targets/linux/host_linux
+       sed -i 's|SYS_CXX="g++ $SYS|SYS_CXX="g++-15 $SYS|g' targets/linux/host_linux
+       sed -i 's|gcc -Werror|gcc-15 -Werror|g' targets/linux/check-libraries
     - name: copy source
       run: |
        cp -r GeoTrace lambdanative/apps
@@ -69,7 +70,7 @@ jobs:
        mkdir -p /home/build/.cache/lambdanative/android/support
        ./configure GeoTrace android
        make
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
        name: apk
        path: /github/home/.cache/lambdanative/packages/*.apk
@@ -79,26 +80,26 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     container:
-      image: fedora:43
+      image: fedora:44
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - run: cat /etc/os-release
     - name: install dependencies
       run: |
-       dnf -y install autoconf automake awk diffutils gcc guile-reader-devel guile-commonmark
-       dnf -y install guile30-devel haunt make tar texinfo unzip
+       dnf -y install autoconf automake awk diffutils gcc guile-reader-devel guile-commonmark \
+                      guile30-devel haunt make tar texinfo unzip
     - name: build site
       working-directory: website
       run: haunt build
     - name: download apk
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: apk
         path: website/build
     - name: Upload static files as artifact
       id: deployment
-      uses: actions/upload-pages-artifact@v4
+      uses: actions/upload-pages-artifact@v5
       with:
         path: website/build
 
@@ -116,4 +117,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
